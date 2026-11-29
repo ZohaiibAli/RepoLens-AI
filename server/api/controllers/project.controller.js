@@ -1,6 +1,12 @@
 // api/controllers/project.controller.js
 const Project = require("../models/Project");
 const ArchitectureGraph = require("../models/ArchitectureGraph");
+const Analysis = require("../models/Analysis");
+const Finding = require("../models/Finding");
+const SourceFile = require("../models/SourceFile");
+const ChatMessage = require("../models/ChatMessage");
+const Scan = require("../models/Scan");
+const TimelineEvent = require("../models/TimelineEvent");
 const { extractRepoInfo } = require("../utils/githubService");
 const { buildInsights } = require("../utils/repoAnalyzer");
 const { AppError } = require("../utils/errors");
@@ -71,7 +77,24 @@ exports.getProjectOverview = async (req, res) => {
       lastScanAt: project.updatedAt
     },
     analysis: project.analysis || null,
+    quality: project.quality || null,
     previousAnalysis: project.previousAnalysis || null,
     insights: insights.map(i => ({ ...i, timestamp: project.updatedAt }))
   });
+};
+
+/** Removes a project and everything derived from it, including stored source. */
+exports.deleteProject = async (req, res) => {
+  const project = await getOwnedProject(req);
+  if (project.status === "scanning") {
+    throw new AppError(409, "Wait for the current scan to finish before deleting");
+  }
+
+  await Promise.all(
+    [Analysis, Finding, SourceFile, ChatMessage, Scan, TimelineEvent, ArchitectureGraph].map(Model =>
+      Model.deleteMany({ project: project._id })
+    )
+  );
+  await project.deleteOne();
+  res.json({ deleted: true });
 };

@@ -1,5 +1,5 @@
 /**
- * Code Chronicle — Project Setup
+ * RepoLens AI — Project Setup
  * -------------------------------------------
  * Color palette aligned 1:1 with Dashboard.tsx
  *
@@ -468,7 +468,7 @@ const ProjectSetupPage: React.FC = () => {
                   <p className="text-xs text-slate-400 leading-relaxed">
                     Your code is{" "}
                     <strong className="text-cyan-300 font-semibold">never uploaded or stored</strong>.
-                    {" "}Code Chronicle requests read-only access to scan repository structure,
+                    {" "}RepoLens AI requests read-only access to scan repository structure,
                     dependency graphs, and file metadata only. No source files leave your environment.
                   </p>
                 </div>
@@ -517,7 +517,7 @@ const ProjectSetupPage: React.FC = () => {
 
           {/* Panel footer row */}
           <div className="border-t border-white/[0.06] bg-white/[0.02] px-8 py-4 flex items-center justify-between">
-            <span className="text-xs text-slate-600">Code Chronicle</span>
+            <span className="text-xs text-slate-600">RepoLens AI</span>
             <div className="flex items-center gap-1.5">
               <span className="inline-block h-1.5 w-1.5 rounded-full bg-emerald-400" />
               <span className="text-xs text-slate-600">All systems operational</span>

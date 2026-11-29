@@ -43,9 +43,9 @@ const AppNavbar: React.FC<AppNavbarProps> = ({ section, projectName, badge, lead
           <Link to="/dashboard" className="flex shrink-0 items-center gap-2.5 transition hover:opacity-80">
             <LogoMark size={34} />
             <span className="hidden shrink-0 text-base font-semibold tracking-tight sm:block">
-              <span className="text-white">Code</span>{" "}
+              <span className="text-white">RepoLens</span>{" "}
               <span className="bg-gradient-to-r from-blue-400 to-cyan-300 bg-clip-text text-transparent">
-                Chronicle
+                AI
               </span>
             </span>
           </Link>

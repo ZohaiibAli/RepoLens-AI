@@ -1,6 +1,6 @@
 // client/src/lib/api.ts
 const API_BASE = import.meta.env.VITE_API_URL || "http://localhost:5000/api";
-const TOKEN_KEY = "lsa_token";
+const TOKEN_KEY = "repolens_token";
 
 export class ApiError extends Error {
   status: number;
@@ -47,6 +47,9 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
 const get = <T,>(path: string) => request<T>(path);
 const post = <T,>(path: string, data?: unknown) =>
   request<T>(path, { method: "POST", body: data !== undefined ? JSON.stringify(data) : undefined });
+const patch = <T,>(path: string, data: unknown) =>
+  request<T>(path, { method: "PATCH", body: JSON.stringify(data) });
+const del = <T,>(path: string) => request<T>(path, { method: "DELETE" });
 
 // ─── Types ──────────────────────────────────────────────────────────────────
 
@@ -88,6 +91,7 @@ export interface Project {
   latestScan?: string;
   analysis?: ProjectAnalysis | null;
   previousAnalysis?: ProjectAnalysis | null;
+  quality?: ProjectQuality | null;
   createdAt: string;
   updatedAt: string;
 }
@@ -98,6 +102,7 @@ export interface ScanState {
   status: "queued" | "running" | "completed" | "failed";
   progress: number;
   currentStepIndex: number;
+  message?: string;
   error?: string;
 }
 
@@ -184,6 +189,9 @@ export interface DashboardProjectRow {
   totalDependencies: number;
   healthScore: number | null;
   riskLevel: string | null;
+  qualityScore: number | null;
+  openFindings: number | null;
+  criticalFindings: number | null;
   lastScan: string;
 }
 
@@ -194,6 +202,9 @@ export interface DashboardOverview {
     totalComponents: number;
     avgHealth: number;
     highRiskCount: number;
+    avgQuality: number | null;
+    openFindings: number;
+    criticalFindings: number;
   };
   projects: DashboardProjectRow[];
 }
@@ -220,8 +231,166 @@ export interface ProjectOverviewResponse {
     lastScanAt: string;
   };
   analysis: ProjectAnalysis | null;
+  quality: ProjectQuality | null;
   previousAnalysis: ProjectAnalysis | null;
   insights: ProjectOverviewInsight[];
+}
+
+// ─── Deep analysis ──────────────────────────────────────────────────────────
+
+export type Severity = "critical" | "high" | "medium" | "low";
+export type Category = "bug" | "security" | "performance" | "quality" | "architecture";
+export type Effort = "small" | "medium" | "large";
+export type FindingStatus = "open" | "resolved" | "ignored";
+export type AiStatus = "complete" | "partial" | "unavailable" | "skipped";
+
+export interface Scores {
+  overall: number;
+  bug: number;
+  security: number;
+  performance: number;
+  quality: number;
+  architecture: number;
+}
+
+export interface FindingCounts {
+  total: number;
+  bySeverity: Record<Severity, number>;
+  byCategory: Record<Category, number>;
+}
+
+export interface ProjectQuality {
+  scores: Scores;
+  counts: FindingCounts;
+  aiStatus: AiStatus;
+  analyzedAt: string;
+}
+
+export interface CodeFix {
+  explanation: string;
+  code: string;
+  language?: string;
+  steps: string[];
+  caveats: string[];
+  provider?: string;
+  generatedAt?: string;
+}
+
+export interface Finding {
+  _id: string;
+  category: Category;
+  severity: Severity;
+  title: string;
+  description: string;
+  recommendation: string;
+  suggestedCode?: string;
+  file?: string;
+  line?: number | null;
+  evidence?: string;
+  effort: Effort;
+  source: "static" | "ai" | "dependency";
+  status: FindingStatus;
+  fix?: CodeFix;
+}
+
+export interface ReviewSuggestion {
+  title: string;
+  problem: string;
+  why: string;
+  suggestion: string;
+  example: string;
+  priority: "high" | "medium" | "low";
+  effort: Effort;
+}
+
+export interface ReviewArea {
+  score: number | null;
+  assessment: string;
+  strengths: string[];
+  suggestions: ReviewSuggestion[];
+}
+
+export type ReviewAreaKey = "architecture" | "folderStructure" | "dependencies" | "scalability";
+
+export type ArchitectureReview = Record<ReviewAreaKey, ReviewArea> & {
+  summary: string;
+  recommendedStructure: string;
+  source: "ai" | "measured";
+};
+
+export interface RoadmapItem {
+  title: string;
+  detail: string;
+  findingKeys: string[];
+  impact: "high" | "medium" | "low";
+  effort: Effort;
+  done?: boolean;
+}
+
+export interface RoadmapPhase {
+  title: string;
+  goal: string;
+  timeframe: string;
+  items: RoadmapItem[];
+}
+
+export interface DependencyVulnerability {
+  id: string;
+  severity: Severity;
+  summary: string;
+  fixedIn: string | null;
+  url: string;
+}
+
+export interface DependencyInfo {
+  name: string;
+  declared: string;
+  version: string | null;
+  exact: boolean;
+  ecosystem: string;
+  dev: boolean;
+  manifest: string;
+  vulnerabilities: DependencyVulnerability[];
+}
+
+export interface AnalysisReport {
+  summary: string;
+  scores: Scores;
+  counts: FindingCounts;
+  review: ArchitectureReview;
+  roadmap: { source: "ai" | "measured"; phases: RoadmapPhase[] };
+  dependencies: DependencyInfo[];
+  dependenciesChecked: boolean;
+  coverage: {
+    filesTotal: number;
+    filesRead: number;
+    filesReviewable: number;
+    filesAiReviewed: number;
+    filesPartiallyReviewed: number;
+    batches: number;
+    failedBatches: number;
+  };
+  providers: string[];
+  aiStatus: AiStatus;
+  warnings: string[];
+  updatedAt: string;
+}
+
+export interface AnalysisResponse {
+  project: { id: string; name: string; repoUrl: string; branch: string; status: Project["status"]; error?: string };
+  analysis: AnalysisReport | null;
+  aiProviders: string[];
+}
+
+export interface ChatMessage {
+  _id: string;
+  role: "user" | "assistant";
+  content: string;
+  finding?: string;
+  contextFiles?: string[];
+  provider?: string;
+  interrupted?: boolean;
+  createdAt: string;
 }
 
 // ─── API namespaces ─────────────────────────────────────────────────────────
@@ -244,7 +413,8 @@ export const projectsApi = {
   }) => post<Project>("/projects", data),
   list: () => get<Project[]>("/projects"),
   get: (id: string) => get<Project>(`/projects/${id}`),
-  overview: (id: string) => get<ProjectOverviewResponse>(`/projects/${id}/overview`)
+  overview: (id: string) => get<ProjectOverviewResponse>(`/projects/${id}/overview`),
+  remove: (id: string) => del<{ deleted: boolean }>(`/projects/${id}`)
 };
 
 export const scansApi = {
@@ -269,4 +439,72 @@ export const docsApi = {
 
 export const dashboardApi = {
   overview: () => get<DashboardOverview>("/dashboard/overview")
+};
+
+export const analysisApi = {
+  get: (projectId: string) => get<AnalysisResponse>(`/projects/${projectId}/analysis`),
+  findings: (projectId: string) => get<{ findings: Finding[] }>(`/projects/${projectId}/findings`),
+  setStatus: (projectId: string, findingId: string, status: FindingStatus) =>
+    patch<{ finding: Finding; scores: Scores; counts: FindingCounts }>(
+      `/projects/${projectId}/findings/${findingId}`,
+      { status }
+    ),
+  fix: (projectId: string, findingId: string, regenerate = false) =>
+    post<{ fix: CodeFix; cached: boolean }>(`/projects/${projectId}/findings/${findingId}/fix`, { regenerate }),
+  source: (projectId: string, path: string) =>
+    get<{ path: string; language: string; content: string }>(
+      `/projects/${projectId}/source?path=${encodeURIComponent(path)}`
+    ),
+  tickRoadmap: (projectId: string, phase: number, item: number, done: boolean) =>
+    patch<{ roadmap: AnalysisReport["roadmap"] }>(`/projects/${projectId}/roadmap`, { phase, item, done })
+};
+
+export const chatApi = {
+  history: (projectId: string) => get<{ messages: ChatMessage[] }>(`/projects/${projectId}/chat`),
+  clear: (projectId: string) => del<{ cleared: boolean }>(`/projects/${projectId}/chat`),
+
+  /** Sends a message and streams the reply; resolves once the stream ends. */
+  async send(
+    projectId: string,
+    body: { message: string; findingId?: string },
+    handlers: { onToken: (text: string) => void; onDone: (message: ChatMessage) => void },
+    signal?: AbortSignal
+  ): Promise<void> {
+    const token = getToken();
+    const res = await fetch(`${API_BASE}/projects/${projectId}/chat`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+      body: JSON.stringify(body),
+      signal
+    });
+
+    if (!res.ok || !res.body) {
+      const err = await res.json().catch(() => null);
+      throw new ApiError(res.status, err?.message || `Request failed (${res.status})`);
+    }
+
+    const reader = res.body.getReader();
+    const decoder = new TextDecoder();
+    let buffer = "";
+
+    for (;;) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      buffer += decoder.decode(value, { stream: true });
+
+      let end: number;
+      while ((end = buffer.indexOf("\n\n")) !== -1) {
+        const block = buffer.slice(0, end);
+        buffer = buffer.slice(end + 2);
+        const event = /^event: (\w+)/m.exec(block)?.[1];
+        const data = /^data: (.*)$/m.exec(block)?.[1];
+        if (!event || !data) continue;
+
+        const payload = JSON.parse(data);
+        if (event === "token") handlers.onToken(payload.text);
+        else if (event === "done") handlers.onDone(payload.message);
+        else if (event === "error") throw new ApiError(502, payload.message);
+      }
+    }
+  }
 };

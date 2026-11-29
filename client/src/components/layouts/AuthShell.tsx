@@ -1,5 +1,5 @@
 /**
- * Code Chronicle — Auth Shell
+ * RepoLens AI — Auth Shell
  * -----------------------------
  * Shared chrome for /login and /register so the two screens are one continuous
  * experience instead of two separate pages that happen to look similar.
@@ -614,7 +614,7 @@ const AuthShell: React.FC<AuthShellProps> = ({ eyebrow, title, subtitle, childre
             >
               <AvatarStack names={COMMUNITY.slice(0, 4)} size={26} max={4} />
               <p className="text-[11px] text-slate-500">
-                Engineers already mapping their systems with Code Chronicle.
+                Engineers already mapping their systems with RepoLens AI.
               </p>
             </motion.div>
           </motion.div>
@@ -638,17 +638,17 @@ const AuthShell: React.FC<AuthShellProps> = ({ eyebrow, title, subtitle, childre
               variants={authRise}
               className="max-w-lg text-4xl font-bold leading-tight tracking-tight xl:text-5xl"
             >
-              Your codebase,{" "}
+              Know what&apos;s wrong with your code,{" "}
               <span className="bg-gradient-to-r from-blue-400 via-cyan-300 to-indigo-400 bg-clip-text text-transparent">
-                chronicled
+                before it ships
               </span>
               .
             </motion.h2>
 
             <motion.p variants={authRise} className="mt-4 max-w-md text-[15px] leading-relaxed text-slate-400">
-              Real dependency graphs, health scores per component, and blast-radius
-              simulation — derived from the actual repository, not a diagram someone
-              drew once and forgot.
+              Paste a GitHub URL. AI reviews your whole repository for bugs, security
+              holes and architecture flaws, shows the better approach with real code,
+              and hands you a prioritized roadmap.
             </motion.p>
 
             <motion.div variants={authRise} className="mt-10 max-w-md">
@@ -660,7 +660,7 @@ const AuthShell: React.FC<AuthShellProps> = ({ eyebrow, title, subtitle, childre
               <p className="text-xs leading-relaxed text-slate-500">
                 Engineers mapping their architecture
                 <br />
-                with Code Chronicle today.
+                with RepoLens AI today.
               </p>
             </motion.div>
           </motion.div>
@@ -672,7 +672,7 @@ const AuthShell: React.FC<AuthShellProps> = ({ eyebrow, title, subtitle, childre
           transition={{ delay: 1.1 }}
           className="mt-10 text-center text-[11px] text-slate-700"
         >
-          © {new Date().getFullYear()} Code Chronicle
+          © {new Date().getFullYear()} RepoLens AI
         </motion.p>
       </div>
     </div>

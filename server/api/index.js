@@ -3,6 +3,7 @@ require("dotenv").config();
 const connectDB = require("./config/db");
 const express = require("express");
 const cors = require("cors");
+const helmet = require("helmet");
 
 const { recoverInterruptedScans } = require("./services/scanRunner");
 
@@ -31,8 +32,14 @@ if (!IS_SERVERLESS) {
     });
 }
 
+// Behind a hosting proxy the client address arrives in X-Forwarded-For; rate limits need it.
+if (process.env.TRUST_PROXY || IS_SERVERLESS) {
+    app.set("trust proxy", Number(process.env.TRUST_PROXY) || 1);
+}
+
 // Middleware
-app.use(express.json());
+app.use(helmet());
+app.use(express.json({ limit: "100kb" }));
 
 // Origins come from env so a new frontend deployment does not require a code change.
 // CLIENT_ORIGINS is a comma-separated list; the defaults cover local dev + the

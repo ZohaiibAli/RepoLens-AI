@@ -1,5 +1,5 @@
 /**
- * Code Chronicle — Architecture Graph Page
+ * RepoLens AI — Architecture Graph Page
  * ------------------------------------------------------
  * Interactive dependency visualization fed by the real scanned architecture graph.
  * Color palette aligned 1:1 with Dashboard.tsx

@@ -1,5 +1,5 @@
 /**
- * Code Chronicle — Architecture Timeline
+ * RepoLens AI — Architecture Timeline
  * ---------------------------------------------------
  * System evolution visualization built from real commit history.
  * Color palette aligned 1:1 with Dashboard.tsx

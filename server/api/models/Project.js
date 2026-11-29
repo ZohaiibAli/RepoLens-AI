@@ -43,7 +43,15 @@ const projectSchema = new mongoose.Schema(
       description: String,
       stars: Number
     },
-    readme: String
+    readme: String,
+    // Summary of the latest deep analysis; the full report lives in Analysis/Finding.
+    quality: {
+      type: new mongoose.Schema(
+        { scores: mongoose.Schema.Types.Mixed, counts: mongoose.Schema.Types.Mixed, aiStatus: String, analyzedAt: Date },
+        { _id: false }
+      ),
+      default: undefined
+    }
   },
   { timestamps: true }
 );

@@ -11,6 +11,8 @@ const scanSchema = new mongoose.Schema(
     },
     progress: { type: Number, default: 0 },
     currentStepIndex: { type: Number, default: 0 },
+    // Live detail for the progress screen, e.g. "AI reviewed batch 3 of 8".
+    message: String,
     error: String,
     startedAt: Date,
     completedAt: Date

@@ -1,5 +1,5 @@
 /**
- * Code Chronicle — Create Account
+ * RepoLens AI — Create Account
  * ---------------------------------------------
  * @tech React 18 · TypeScript · Tailwind CSS · Framer Motion
  */
@@ -68,7 +68,7 @@ const RegisterPage: React.FC = () => {
     <AuthShell
       eyebrow="Get started"
       title="Create your account"
-      subtitle="Point Code Chronicle at a public repository and get a real architecture map in minutes."
+      subtitle="Point RepoLens AI at a public repository and get a prioritized list of what to fix in minutes."
       footer={
         <>
           Already have an account?{" "}

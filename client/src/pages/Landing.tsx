@@ -1,5 +1,5 @@
 /**
- * Code Chronicle — Public Landing Page
+ * RepoLens AI — Public Landing Page
  * --------------------------------------
  * First screen every visitor sees. All CTAs route to /login; from there the
  * existing auth → dashboard → scan → graph/timeline/docs flow takes over.
@@ -158,7 +158,7 @@ const MagneticButton: React.FC<{
  * Cycles a set of words in place, sizing the slot to the longest so the rest of
  * the headline never reflows as it swaps.
  */
-const ROTATING = ["dependency map.", "risk surface.", "system of record.", "shared model."];
+const ROTATING = ["security audit.", "bug report.", "architecture review.", "fix-it roadmap."];
 
 const RotatingWord: React.FC = () => {
   const [i, setI] = useState(0);
@@ -550,7 +550,7 @@ const Nav: React.FC<{ authed: boolean; onPrimary: () => void }> = ({ authed, onP
 
 // ─── Hero ────────────────────────────────────────────────────────────────────
 
-const HERO_LEAD = "See your codebase as a";
+const HERO_LEAD = "Turn your repository into a";
 const HERO_TRUST = ["Ayesha Raza", "Daniel Okafor", "Mina Sato", "Luis Ferreira", "Priya Nair"];
 
 const Hero: React.FC<{ authed: boolean; onPrimary: () => void }> = ({ authed, onPrimary }) => {
@@ -584,7 +584,7 @@ const Hero: React.FC<{ authed: boolean; onPrimary: () => void }> = ({ authed, on
           className="mb-4 flex items-center gap-2 rounded-full border border-blue-400/20 bg-blue-500/10 px-3.5 py-1.5 text-[11px] font-semibold text-blue-300 sm:text-xs"
         >
           <PulsingDot />
-          Real GitHub analysis — nothing fabricated
+          AI-powered repository intelligence
         </motion.span>
 
         {/* Character-level headline, then a rotating closing phrase.
@@ -630,9 +630,9 @@ const Hero: React.FC<{ authed: boolean; onPrimary: () => void }> = ({ authed, on
           variants={fadeUp}
           className="mt-4 max-w-lg text-[15px] text-slate-400 [@media(max-height:700px)_and_(max-width:1023px)]:hidden sm:text-lg"
         >
-          Point it at a public repository and get back a real architecture graph, a
-          health score per component, blast-radius impact simulation, and a commit
-          timeline — derived from the actual codebase, not guesswork.
+          Paste a public GitHub URL. RepoLens AI reads the whole project, finds bugs,
+          security vulnerabilities and performance problems, explains why each matters,
+          and shows the better code — with an AI assistant to talk it through.
         </motion.p>
 
         {/* Row, not a column, on mobile too — stacking these costs ~70px of the
@@ -669,7 +669,7 @@ const Hero: React.FC<{ authed: boolean; onPrimary: () => void }> = ({ authed, on
           variants={fadeUp}
           className="mt-5 hidden flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs text-slate-500 sm:flex lg:justify-start"
         >
-          {["Architecture Graph", "Impact Simulation", "Evolution Timeline", "Auto Documentation"].map(chip => (
+          {["Security & Bugs", "Improved Code", "Architecture Review", "Prioritized Roadmap"].map(chip => (
             <span key={chip} className="flex items-center gap-1.5">
               <span className="h-1 w-1 rounded-full bg-slate-600" />
               {chip}
@@ -716,12 +716,12 @@ const Hero: React.FC<{ authed: boolean; onPrimary: () => void }> = ({ authed, on
 // ─── Feature grid ────────────────────────────────────────────────────────────
 
 const FEATURES = [
-  { icon: Network, title: "Architecture Graph", desc: "Components and their real dependencies, derived from manifests and folder conventions — not a diagram someone drew once and forgot to update." },
-  { icon: ShieldAlert, title: "Health & Risk Scoring", desc: "Every component gets a health score from fan-out, size, and test coverage, so you know where risk actually concentrates." },
-  { icon: Sparkles, title: "Blast-Radius Simulation", desc: "Simulate a failure, a latency spike, or a removal and see exactly what's impacted, ranked by real severity." },
-  { icon: History, title: "Evolution Timeline", desc: "Real commit history classified into added, modified, removed, and breaking changes — your system's actual history." },
-  { icon: FileText, title: "Auto Documentation", desc: "Tech stack, layer breakdown, and README pulled straight from the repo — always current because it's regenerated on every scan." },
-  { icon: GitBranch, title: "Real GitHub Integration", desc: "Connects to the GitHub REST API directly. No fabricated metrics, no placeholder data — just what's actually in the repo." },
+  { icon: ShieldAlert, title: "Security & Bug Detection", desc: "Static rules, a live vulnerability database and AI review find injection, leaked secrets, unsafe dependencies and logic errors — each tied to the exact line." },
+  { icon: Sparkles, title: "Better Code, Not Just Warnings", desc: "Every finding explains why it matters and what to do instead. One click generates the improved code for it." },
+  { icon: Network, title: "Architecture & Scalability Review", desc: "Judges your structure, folder layout, dependencies and readiness to scale, with concrete restructuring suggestions." },
+  { icon: FileText, title: "Prioritized Roadmap", desc: "Everything is ordered into phases — secure first, then reliability, performance and scale — so you know what to do Monday morning." },
+  { icon: History, title: "AI Assistant for Your Repo", desc: "Ask why something is a problem, request a fix, or plan a refactor. Answers are grounded in your real files, not generic advice." },
+  { icon: GitBranch, title: "Verified, Not Fabricated", desc: "Every AI finding is checked against the real code before you see it. Secrets are masked before any model sees your source." },
 ];
 
 const FeatureGrid: React.FC = () => (
@@ -771,8 +771,8 @@ const FeatureGrid: React.FC = () => (
 
 const STEPS = [
   { n: "01", title: "Connect a repository", desc: "Paste a public GitHub URL and branch. That's the entire setup." },
-  { n: "02", title: "We analyze it for real", desc: "Live GitHub API calls walk the file tree, manifests, and commit history." },
-  { n: "03", title: "Explore the system", desc: "Graph, health scores, impact simulation, timeline, and docs — generated, not guessed." },
+  { n: "02", title: "AI reads the whole project", desc: "Source is analyzed in memory: static checks, dependency audit, and a deep AI code review." },
+  { n: "03", title: "Fix what matters first", desc: "Findings with improved code, an architecture review, and a roadmap — plus an assistant to help you act." },
 ];
 
 const HowItWorks: React.FC = () => {
@@ -793,7 +793,7 @@ const HowItWorks: React.FC = () => {
           Process
         </motion.p>
         <motion.h2 variants={fadeUp} className="text-3xl font-bold tracking-tight text-white sm:text-4xl">
-          From URL to system map in seconds
+          From GitHub URL to fix-it plan in minutes
         </motion.h2>
       </motion.div>
 
@@ -841,10 +841,10 @@ const FinalCta: React.FC<{ authed: boolean; onPrimary: () => void }> = ({ authed
       <div className="pointer-events-none absolute -bottom-10 -right-10 h-64 w-64 rounded-full bg-indigo-500/15 blur-3xl" />
       <div className="relative">
         <h2 className="text-3xl font-bold tracking-tight text-white sm:text-4xl">
-          Ready to map your architecture?
+          Ready to see what your code is hiding?
         </h2>
         <p className="mx-auto mt-4 max-w-md text-slate-400">
-          Free to start. Just a public GitHub repository and a couple of minutes.
+          Free to start. Just a public GitHub repository.
         </p>
         <motion.button
           whileHover={{ scale: 1.05, boxShadow: "0 20px 40px -12px rgba(59,130,246,0.55)" }}
@@ -867,9 +867,9 @@ const Footer: React.FC = () => (
     <div className="mx-auto flex max-w-screen-2xl flex-col items-center justify-between gap-4 sm:flex-row">
       <div className="flex items-center gap-2.5">
         <LogoMark size={28} />
-        <span className="text-sm font-semibold text-slate-300">Code Chronicle</span>
+        <span className="text-sm font-semibold text-slate-300">RepoLens AI</span>
       </div>
-      <p className="text-xs text-slate-600">&copy; {new Date().getFullYear()} Code Chronicle</p>
+      <p className="text-xs text-slate-600">&copy; {new Date().getFullYear()} RepoLens AI</p>
     </div>
   </footer>
 );

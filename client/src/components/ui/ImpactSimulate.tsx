@@ -1,5 +1,5 @@
 /**
- * Code Chronicle — Impact Simulation (Blast Radius)
+ * RepoLens AI — Impact Simulation (Blast Radius)
  * --------------------------------------------------------------
  * Cascading failure visualization driven by the real backend simulation.
  * Color palette aligned 1:1 with Dashboard.tsx

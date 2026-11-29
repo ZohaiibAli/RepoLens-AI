@@ -1,7 +1,7 @@
 /// <reference types="vite/client" />
 
 interface ImportMetaEnv {
-  /** Base URL of the API, e.g. https://code-chronicle-backend.vercel.app/api */
+  /** Base URL of the API, e.g. https://your-api-host/api */
   readonly VITE_API_URL?: string;
 }
 

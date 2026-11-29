@@ -1,5 +1,5 @@
 /**
- * Code Chronicle — Sign In
+ * RepoLens AI — Sign In
  * --------------------------------------
  * @tech React 18 · TypeScript · Tailwind CSS · Framer Motion
  */

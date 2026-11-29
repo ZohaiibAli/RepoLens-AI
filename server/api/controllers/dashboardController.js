@@ -18,8 +18,18 @@ exports.getOverview = async (req, res) => {
     ["High", "Critical"].includes(p.analysis.riskLevel)
   ).length;
 
+  const analyzed = projects.filter(p => p.quality?.scores);
+  const avgQuality = analyzed.length
+    ? Math.round(analyzed.reduce((sum, p) => sum + p.quality.scores.overall, 0) / analyzed.length)
+    : null;
+  const openFindings = analyzed.reduce((sum, p) => sum + (p.quality.counts?.total || 0), 0);
+  const criticalFindings = analyzed.reduce((sum, p) => sum + (p.quality.counts?.bySeverity?.critical || 0), 0);
+
   res.json({
-    stats: { totalProjects, activeScans, totalComponents, avgHealth, highRiskCount },
+    stats: {
+      totalProjects, activeScans, totalComponents, avgHealth, highRiskCount,
+      avgQuality, openFindings, criticalFindings
+    },
     projects: projects.map(p => ({
       id: p._id,
       name: p.name,
@@ -31,6 +41,9 @@ exports.getOverview = async (req, res) => {
       totalDependencies: p.analysis?.totalDependencies || 0,
       healthScore: p.analysis?.healthScore ?? null,
       riskLevel: p.analysis?.riskLevel || null,
+      qualityScore: p.quality?.scores?.overall ?? null,
+      openFindings: p.quality?.counts?.total ?? null,
+      criticalFindings: p.quality?.counts?.bySeverity?.critical ?? null,
       lastScan: p.updatedAt
     }))
   });

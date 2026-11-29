@@ -1,5 +1,5 @@
 /**
- * Code Chronicle — Scan Progress Page
+ * RepoLens AI — Scan Progress Page
  * -------------------------------------------------
  * Cinematic "system awakening" repository scan visualization.
  *
@@ -29,28 +29,30 @@ interface LogLine {
 }
 
 // ─── Constants ────────────────────────────────────────────────────────────────
-// Steps mirror the 5 real stages the backend's scan pipeline reports via
-// currentStepIndex (see server/api/services/scanRunner.js).
+// Steps mirror the real stages the backend's scan pipeline reports via
+// currentStepIndex (see STEP in server/api/services/scanRunner.js).
 
 const SCAN_STEPS: ScanStep[] = [
-  { id: 0, label: "Cloning repository",         detail: "Fetching repository metadata" },
-  { id: 1, label: "Parsing source files",        detail: "Walking the file & folder tree" },
+  { id: 0, label: "Connecting to repository",   detail: "Fetching repository metadata" },
+  { id: 1, label: "Reading the file tree",       detail: "Walking files and folders" },
   { id: 2, label: "Detecting dependencies",      detail: "Reading manifests & compose files" },
-  { id: 3, label: "Building architecture graph", detail: "Classifying components & computing risk" },
-  { id: 4, label: "Finalizing system DNA",       detail: "Fetching commit history & documentation" },
+  { id: 3, label: "Mapping architecture",        detail: "Classifying components & computing risk" },
+  { id: 4, label: "Downloading source",          detail: "Fetching code to analyze in memory" },
+  { id: 5, label: "Static security checks",      detail: "Secrets, injection, unsafe patterns & vulnerable packages" },
+  { id: 6, label: "AI code review",              detail: "Reviewing source for bugs, security & performance issues" },
+  { id: 7, label: "Architecture evaluation",     detail: "Judging structure, dependencies & scalability" },
+  { id: 8, label: "Building your roadmap",       detail: "Prioritizing every fix into phases" },
+  { id: 9, label: "Saving results",              detail: "Storing the report & commit history" },
 ];
 
-// Cosmetic log lines gated on the same progress checkpoints the backend actually
-// reports (see STEP/progress values in scanRunner.js) — describes real stages,
-// not fabricated per-repo numbers.
-const LOG_SEQUENCE: { atPct: number; text: string; kind: LogLine["kind"] }[] = [
-  { atPct: 5,   text: "Connected to repository",                    kind: "info"    },
-  { atPct: 15,  text: "Repository metadata retrieved",              kind: "success" },
-  { atPct: 30,  text: "Walking file & folder tree",                 kind: "data"    },
-  { atPct: 55,  text: "Scanning for dependency manifests",          kind: "data"    },
-  { atPct: 75,  text: "Constructing architecture graph",            kind: "info"    },
-  { atPct: 90,  text: "Fetching commit history & documentation",    kind: "data"    },
-  { atPct: 100, text: "Scan complete",                              kind: "success" },
+// Progress values at which each stage finishes (see STAGE_PROGRESS in scanRunner.js).
+const CHECKPOINTS = [
+  { label: "Architecture mapped",    at: 30 },
+  { label: "Source downloaded",      at: 36 },
+  { label: "Static checks done",     at: 44 },
+  { label: "AI code review done",    at: 78 },
+  { label: "Architecture evaluated", at: 86 },
+  { label: "Roadmap built",          at: 92 },
 ];
 
 // ─── SVG Icons ────────────────────────────────────────────────────────────────
@@ -277,7 +279,7 @@ const ScanProgressPage: React.FC = () => {
 
   const logRef = useRef<HTMLDivElement>(null);
   const logIdRef = useRef(0);
-  const emittedLogIdx = useRef(0);
+  const lastMessage = useRef("");
   const pollRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   const addLog = useCallback((text: string, kind: LogLine["kind"]) => {
@@ -289,14 +291,11 @@ const ScanProgressPage: React.FC = () => {
     }, 16);
   }, []);
 
-  const emitLogsForProgress = useCallback((atPct: number) => {
-    while (
-      emittedLogIdx.current < LOG_SEQUENCE.length &&
-      atPct >= LOG_SEQUENCE[emittedLogIdx.current].atPct
-    ) {
-      const l = LOG_SEQUENCE[emittedLogIdx.current];
-      addLog(l.text, l.kind);
-      emittedLogIdx.current++;
+  // The server reports what it is doing right now; log each change once.
+  const emitMessage = useCallback((message: string | undefined, status: ScanState["status"]) => {
+    if (message && message !== lastMessage.current) {
+      lastMessage.current = message;
+      addLog(message, status === "completed" ? "success" : "data");
     }
   }, [addLog]);
 
@@ -308,7 +307,7 @@ const ScanProgressPage: React.FC = () => {
       try {
         const s = await scansApi.get(scanId);
         setScan(s);
-        emitLogsForProgress(s.progress);
+        emitMessage(s.message, s.status);
 
         if (s.status === "completed" || s.status === "failed") {
           if (pollRef.current) clearInterval(pollRef.current);
@@ -326,7 +325,7 @@ const ScanProgressPage: React.FC = () => {
 
     poll();
     pollRef.current = setInterval(poll, 1200);
-  }, [emitLogsForProgress, projectId]);
+  }, [emitMessage, projectId]);
 
   // On mount (and on refresh/direct link), resolve the project's latest scan
   // instead of relying on router state — makes refresh mid-scan resume correctly.
@@ -365,7 +364,7 @@ const ScanProgressPage: React.FC = () => {
     setRetrying(true);
     setLoadError(null);
     setLogs([]);
-    emittedLogIdx.current = 0;
+    lastMessage.current = "";
     try {
       const res = await scansApi.start(projectId);
       pollScan(res.scanId);
@@ -419,7 +418,7 @@ const ScanProgressPage: React.FC = () => {
             {done ? "Scan Complete" : failed ? "Scan Failed" : "Analysis In Progress"}
           </p>
           <h1 className="text-3xl font-bold tracking-tight text-white sm:text-4xl">
-            {done ? "Architecture Discovered" : failed ? "Scan Could Not Complete" : "Discovering System Architecture"}
+            {done ? "Analysis Complete" : failed ? "Scan Could Not Complete" : "Analyzing Your Repository"}
           </h1>
           {project && (
             <div className="mt-3 flex items-center justify-center gap-3 flex-wrap">
@@ -625,13 +624,7 @@ const ScanProgressPage: React.FC = () => {
                 </div>
 
                 <div className="relative px-5 py-4 flex flex-col gap-3">
-                  {[
-                    { label: "Repository connected", at: 15 },
-                    { label: "File tree parsed", at: 30 },
-                    { label: "Manifests scanned", at: 55 },
-                    { label: "Graph constructed", at: 75 },
-                    { label: "History & docs fetched", at: 90 },
-                  ].map(stat => {
+                  {CHECKPOINTS.map(stat => {
                     const reached = pct >= stat.at;
                     return (
                       <div key={stat.label} className="flex items-center justify-between gap-2">
@@ -662,21 +655,21 @@ const ScanProgressPage: React.FC = () => {
               </div>
 
               <div>
-                <h2 className="text-xl font-bold text-white mb-1">System Architecture Mapped</h2>
+                <h2 className="text-xl font-bold text-white mb-1">Your Report Is Ready</h2>
                 <p className="text-sm text-slate-400">
                   <span className="font-semibold text-slate-300">{project?.name}</span> has been fully analyzed.
-                  {" "}Its architecture graph, health metrics, and history are ready to explore.
+                  {" "}Findings, improved code, architecture review and your roadmap are ready.
                 </p>
               </div>
 
               {/* Stats row */}
-              {project?.analysis && (
+              {project?.quality && (
                 <div className="flex items-center gap-6 py-4 px-6 rounded-xl border border-white/[0.06] bg-white/[0.03] w-full justify-center flex-wrap">
                   {[
-                    { val: String(project.analysis.components), label: "Components" },
-                    { val: String(project.analysis.totalDependencies), label: "Dependencies" },
-                    { val: String(project.analysis.services), label: "Services" },
-                    { val: `${project.analysis.healthScore}%`, label: "Health" },
+                    { val: String(project.quality.scores.overall), label: "Quality score" },
+                    { val: String(project.quality.counts.total), label: "Findings" },
+                    { val: String(project.quality.counts.bySeverity.critical), label: "Critical" },
+                    { val: String(project.quality.scores.security), label: "Security" },
                   ].map(s => (
                     <div key={s.label} className="flex flex-col items-center gap-0.5">
                       <span className="text-xl font-bold text-emerald-300 tabular-nums">{s.val}</span>
@@ -688,10 +681,10 @@ const ScanProgressPage: React.FC = () => {
 
               {/* CTA */}
               <button
-                onClick={() => navigate(`/system-overview/${projectId}`)}
+                onClick={() => navigate(`/analysis/${projectId}`)}
                 className="group inline-flex items-center justify-center gap-2.5 w-full max-w-xs rounded-xl px-5 py-3.5 text-sm font-semibold text-white bg-gradient-to-r from-emerald-600 to-cyan-600 shadow-lg shadow-emerald-900/40 hover:from-emerald-500 hover:to-cyan-500 hover:shadow-emerald-800/50 active:scale-[0.98] transition-all duration-200 cursor-pointer"
               >
-                <span>View System Overview</span>
+                <span>View Analysis Report</span>
                 <IconArrow />
               </button>
             </div>
@@ -700,9 +693,9 @@ const ScanProgressPage: React.FC = () => {
 
         {/* Footer hint */}
         <p className="mt-6 text-center text-xs text-slate-600">
-          Code Chronicle
+          RepoLens AI
           {!done && (
-            <> · <span className="text-blue-500/70">Do not close this window while scanning</span></>
+            <> · <span className="text-blue-500/70">Deep analysis can take a few minutes — it keeps running if you leave</span></>
           )}
         </p>
       </main>

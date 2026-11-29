@@ -1,5 +1,5 @@
 /**
- * Code Chronicle — Avatar system
+ * RepoLens AI — Avatar system
  * --------------------------------------------
  * One deterministic identity for a person across the whole app: the same name
  * always produces the same colours and the same generated artwork, so a commit

@@ -22,12 +22,16 @@ exports.startScan = async (req, res) => {
   // Validate the URL shape up front rather than letting the background job fail later.
   extractRepoInfo(project.repoUrl);
 
-  const scan = await Scan.create({ project: project._id, status: "queued", progress: 0 });
+  // Claim the project atomically so two quick requests cannot start two scans.
+  const claimed = await Project.findOneAndUpdate(
+    { _id: project._id, status: { $ne: "scanning" } },
+    { status: "scanning", $unset: { error: 1 } },
+    { returnDocument: "after" }
+  );
+  if (!claimed) throw new AppError(409, "A scan is already running for this project");
 
-  project.status = "scanning";
-  project.error = undefined;
-  project.latestScan = scan._id;
-  await project.save();
+  const scan = await Scan.create({ project: project._id, status: "queued", progress: 0 });
+  await Project.updateOne({ _id: project._id }, { latestScan: scan._id });
 
   res.status(202).json({ scanId: scan._id, projectId: project._id, status: scan.status });
 

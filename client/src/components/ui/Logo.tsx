@@ -1,5 +1,5 @@
 /**
- * Code Chronicle — brand mark
+ * RepoLens AI — brand mark
  * -----------------------------
  * The glyph is a commit graph: a trunk with three commits and one branch peeling
  * off it. That is literally what the product reads out of a repository, so the
@@ -7,7 +7,7 @@
  *
  * Animation runs in two phases — the graph assembles once on mount (lines draw,
  * commits pop in order), then a marker travels the trunk forever, which is the
- * "chronicle" part: history being walked. `useReducedMotion` drops both.
+ * scanning part: a marker walking the history. `useReducedMotion` drops both.
  *
  * @tech React 18 · TypeScript · Tailwind CSS · Framer Motion
  */
@@ -146,7 +146,7 @@ interface WordmarkProps {
   className?: string;
 }
 
-/** Mark + name. "Chronicle" carries the gradient so the lockup has one accent. */
+/** Mark + name. "AI" carries the gradient so the lockup has one accent. */
 export const Wordmark: React.FC<WordmarkProps> = ({
   size = 36,
   textClass = "text-base",
@@ -156,9 +156,9 @@ export const Wordmark: React.FC<WordmarkProps> = ({
   <span className={`flex items-center gap-2.5 ${className}`}>
     <LogoMark size={size} animated={animated} />
     <span className={`font-semibold tracking-tight ${textClass}`}>
-      <span className="text-white">Code</span>{" "}
+      <span className="text-white">RepoLens</span>{" "}
       <span className="bg-gradient-to-r from-blue-400 to-cyan-300 bg-clip-text text-transparent">
-        Chronicle
+        AI
       </span>
     </span>
   </span>

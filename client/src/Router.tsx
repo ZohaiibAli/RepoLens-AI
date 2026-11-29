@@ -16,6 +16,8 @@ const GraphPage = lazy(() => import("./components/ui/GraphPage"));
 const ImpactSimulate = lazy(() => import("./components/ui/ImpactSimulate"));
 const ArchitectureTimeline = lazy(() => import("./components/ui/ArchitectureTimeline"));
 const DocumentationPage = lazy(() => import("./components/ui/DocumentationPage"));
+const AnalysisPage = lazy(() => import("./components/layouts/AnalysisPage"));
+const AssistantPage = lazy(() => import("./components/layouts/AssistantPage"));
 
 /** Matches the spinner ProtectedRoute already shows, so a chunk fetch and an
  *  auth check look like one continuous load rather than two different waits. */
@@ -38,6 +40,8 @@ export const router = createBrowserRouter(
     { path: "/dashboard", element: guarded(<Dashboard />) },
     { path: "/project-setup", element: guarded(<ProjectSetup />) },
     { path: "/scan-progress/:projectId", element: guarded(<ScanProgress />) },
+    { path: "/analysis/:projectId", element: guarded(<AnalysisPage />) },
+    { path: "/assistant/:projectId", element: guarded(<AssistantPage />) },
     { path: "/system-overview/:projectId", element: guarded(<SystemOverview />) },
     { path: "/graph-page/:projectId", element: guarded(<GraphPage />) },
     { path: "/impact-simulation/:projectId", element: guarded(<ImpactSimulate />) },

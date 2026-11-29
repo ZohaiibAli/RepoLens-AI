@@ -1,5 +1,5 @@
 /**
- * Code Chronicle — Dashboard
+ * RepoLens AI — Dashboard
  * ----------------------------------------
  * Lists the logged-in user's real analyzed projects, fetched from the backend.
  *
@@ -8,7 +8,7 @@
 
 import { useState, useEffect, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
-import { dashboardApi, scansApi, ApiError, type DashboardOverview, type DashboardProjectRow } from "../../lib/api";
+import { dashboardApi, projectsApi, scansApi, ApiError, type DashboardOverview, type DashboardProjectRow } from "../../lib/api";
 import AppNavbar from "../AppNavbar";
 
 // ─────────────────────────────────────────────
@@ -90,8 +90,8 @@ function buildStats(overview: DashboardOverview): StatCard[] {
       ),
     },
     {
-      label: "Total Components",
-      value: overview.stats.totalComponents.toLocaleString(),
+      label: "Open Findings",
+      value: overview.stats.openFindings.toLocaleString(),
       icon: (
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="w-6 h-6">
           <path d="M12 2L2 7l10 5 10-5-10-5z" />
@@ -100,8 +100,8 @@ function buildStats(overview: DashboardOverview): StatCard[] {
       ),
     },
     {
-      label: "Avg Health Score",
-      value: `${overview.stats.avgHealth}%`,
+      label: "Avg Quality Score",
+      value: overview.stats.avgQuality !== null ? `${overview.stats.avgQuality}/100` : "—",
       icon: (
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="w-6 h-6">
           <path d="M22 12h-4l-3 9L9 3l-3 9H2" />
@@ -109,8 +109,8 @@ function buildStats(overview: DashboardOverview): StatCard[] {
       ),
     },
     {
-      label: "High-Risk Projects",
-      value: overview.stats.highRiskCount,
+      label: "Critical Issues",
+      value: overview.stats.criticalFindings,
       icon: (
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="w-6 h-6">
           <path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" />
@@ -139,7 +139,7 @@ function DashboardHeader({ onCreateProject }: { onCreateProject: () => void }) {
           Dashboard
         </h1>
         <p className="mt-2 text-slate-400">
-          A real-time overview of your system architectures
+          Your repositories and what needs fixing first
         </p>
       </div>
       <button
@@ -194,18 +194,25 @@ function StatsGrid({ stats }: { stats: StatCard[] }) {
 function ProjectRow({
   project,
   isLast,
+  onViewReport,
   onViewArchitecture,
   onRescan,
+  onDelete,
   rescanning,
 }: {
   project: DashboardProjectRow;
   isLast: boolean;
+  onViewReport: () => void;
   onViewArchitecture: () => void;
   onRescan: () => void;
+  onDelete: () => void;
   rescanning: boolean;
 }) {
-  const status = getHealthStatus(project.healthScore);
-  const colors = getHealthColor(project.healthScore);
+  // The quality score covers security, bugs and performance; fall back to the
+  // structural health score for projects scanned before deep analysis existed.
+  const score = project.qualityScore ?? project.healthScore;
+  const status = getHealthStatus(score);
+  const colors = getHealthColor(score);
   const isScanned = project.status === "completed";
   const isScanning = project.status === "scanning";
 
@@ -251,8 +258,13 @@ function ProjectRow({
           <p className="mt-1 text-base font-bold text-white">{project.totalComponents}</p>
         </div>
         <div>
-          <p className="text-xs uppercase tracking-wider text-slate-500">Dependencies</p>
-          <p className="mt-1 text-base font-bold text-white">{project.totalDependencies}</p>
+          <p className="text-xs uppercase tracking-wider text-slate-500">Open issues</p>
+          <p className="mt-1 text-base font-bold text-white">
+            {project.openFindings ?? "—"}
+            {!!project.criticalFindings && (
+              <span className="ml-2 text-xs font-semibold text-rose-400">{project.criticalFindings} critical</span>
+            )}
+          </p>
         </div>
       </div>
 
@@ -263,13 +275,13 @@ function ProjectRow({
             {isScanned ? status : "—"}
           </span>
           <span className={`text-sm font-bold ${colors.text}`}>
-            {project.healthScore !== null ? `${project.healthScore}%` : "—"}
+            {score !== null ? `${score}%` : "—"}
           </span>
         </div>
         <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-700/50">
           <div
             className={`h-full rounded-full transition-all duration-700 ${colors.bar}`}
-            style={{ width: `${project.healthScore ?? 0}%` }}
+            style={{ width: `${score ?? 0}%` }}
           />
         </div>
         <p className="mt-2 text-xs text-slate-500">{formatDate(project.lastScan)}</p>
@@ -278,11 +290,18 @@ function ProjectRow({
       {/* ── Col 4: Action buttons (shrink-0) ── */}
       <div className="flex shrink-0 items-center gap-2.5 pl-[22px] sm:pl-0">
         <button
-          onClick={onViewArchitecture}
+          onClick={onViewReport}
           disabled={!isScanned}
           className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-blue-500 active:scale-95 whitespace-nowrap disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-blue-600"
         >
-          View Architecture
+          View Report
+        </button>
+        <button
+          onClick={onViewArchitecture}
+          disabled={!isScanned}
+          className="rounded-lg border border-slate-600/40 bg-slate-800/60 px-3.5 py-2 text-sm font-semibold text-slate-300 transition hover:border-blue-500/40 hover:text-white active:scale-95 whitespace-nowrap disabled:opacity-40 disabled:cursor-not-allowed"
+        >
+          Architecture
         </button>
         <button
           onClick={onRescan}
@@ -294,6 +313,17 @@ function ProjectRow({
             <path d="M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15" />
           </svg>
           {isScanned ? "Re-scan" : "Start Scan"}
+        </button>
+        <button
+          onClick={onDelete}
+          disabled={isScanning}
+          aria-label={`Delete ${project.name}`}
+          title="Delete project"
+          className="rounded-lg border border-slate-600/40 bg-slate-800/60 p-2 text-slate-500 transition hover:border-rose-500/40 hover:bg-rose-950/40 hover:text-rose-300 active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="h-4 w-4">
+            <path d="M3 6h18M8 6V4a2 2 0 012-2h4a2 2 0 012 2v2m3 0v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6" />
+          </svg>
         </button>
       </div>
     </div>
@@ -321,8 +351,8 @@ function EmptyState({ onCreateProject }: { onCreateProject: () => void }) {
 
       <h3 className="text-lg font-semibold text-white">No projects yet</h3>
       <p className="mt-2 max-w-sm text-sm text-slate-400">
-        Start by analyzing your first system. Connect a repository and let the
-        architecture engine map your codebase.
+        Paste a public GitHub repository and RepoLens AI will find bugs, security
+        holes and design problems — then show you how to fix them.
       </p>
       <button
         onClick={onCreateProject}
@@ -429,6 +459,23 @@ export default function Dashboard() {
     navigate(`/system-overview/${project.id}`);
   };
 
+  const handleViewReport = (project: DashboardProjectRow) => {
+    navigate(`/analysis/${project.id}`);
+  };
+
+  const handleDelete = async (project: DashboardProjectRow) => {
+    const ok = window.confirm(
+      `Delete "${project.name}"?\n\nThis permanently removes its findings, report, stored source and chat history.`
+    );
+    if (!ok) return;
+    try {
+      await projectsApi.remove(project.id);
+      await loadOverview();
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : "Failed to delete the project");
+    }
+  };
+
   const handleRescan = async (project: DashboardProjectRow) => {
     setRescanningId(project.id);
     try {
@@ -527,8 +574,10 @@ export default function Dashboard() {
                   key={project.id}
                   project={project}
                   isLast={i === filtered.length - 1}
+                  onViewReport={() => handleViewReport(project)}
                   onViewArchitecture={() => handleViewArchitecture(project)}
                   onRescan={() => handleRescan(project)}
+                  onDelete={() => handleDelete(project)}
                   rescanning={rescanningId === project.id}
                 />
               ))}

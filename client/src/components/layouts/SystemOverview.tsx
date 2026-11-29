@@ -1,5 +1,5 @@
 /**
- * Code Chronicle — Project Overview Page
+ * RepoLens AI — Project Overview Page
  * ---------------------------------------------------
  * "System DNA" summary — entry point to graph, impact, timeline, and docs.
  *
@@ -174,6 +174,19 @@ const IconDocs = () => (
     <polyline points="14 2 14 8 20 8" />
     <line x1="9" y1="13" x2="15" y2="13" />
     <line x1="9" y1="17" x2="13" y2="17" />
+  </svg>
+);
+
+const IconReport = () => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="w-6 h-6">
+    <path d="M12 3l8 3v6c0 4.5-3.2 8.2-8 9-4.8-.8-8-4.5-8-9V6z" />
+    <path d="M9 12l2 2 4-4" />
+  </svg>
+);
+
+const IconChat = () => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="w-6 h-6">
+    <path d="M21 12a8 8 0 01-11.6 7.1L4 20l1-4.6A8 8 0 1121 12z" />
   </svg>
 );
 
@@ -490,33 +503,48 @@ const SectionHeader: React.FC<SectionHeaderProps> = ({ icon, title, subtitle, ri
 
 const ACTION_TILES: ActionTile[] = [
   {
+    id: "analysis",
+    label: "AI Analysis Report",
+    description: "Bugs, security holes, performance issues and code quality problems — each with a better approach and improved code.",
+    icon: <IconReport />,
+    accent: "blue",
+    badge: "AI",
+  },
+  {
+    id: "assistant",
+    label: "Ask the AI Assistant",
+    description: "Discuss your project, understand any issue, and generate improved code grounded in your actual files.",
+    icon: <IconChat />,
+    accent: "cyan",
+    badge: "AI",
+  },
+  {
     id: "graph",
     label: "View Architecture Graph",
     description: "Explore the interactive force-directed graph. Drill into components, clusters, and dependency edges.",
     icon: <IconGraph />,
-    accent: "blue",
+    accent: "indigo",
   },
   {
     id: "impact",
     label: "Run Impact Simulation",
     description: "Select a component and simulate cascading failure or change propagation across the system.",
     icon: <IconImpact />,
-    accent: "indigo",
-    badge: "New",
+    accent: "violet",
   },
   {
     id: "timeline",
     label: "View Timeline",
     description: "Track how your architecture has evolved across scans. Spot regressions and improvements over time.",
     icon: <IconTimeline />,
-    accent: "violet",
+    accent: "indigo",
   },
   {
     id: "docs",
     label: "View Documentation",
     description: "Auto-generated system documentation: component catalog, API surface, and dependency matrix.",
     icon: <IconDocs />,
-    accent: "cyan",
+    accent: "violet",
   },
 ];
 
@@ -562,6 +590,12 @@ const ProjectOverviewPage: React.FC = () => {
   const handleAction = (id: string) => {
     if (!projectId) return;
     switch (id) {
+      case "analysis":
+        navigate(`/analysis/${projectId}`);
+        break;
+      case "assistant":
+        navigate(`/assistant/${projectId}`);
+        break;
       case "graph":
         navigate(`/graph-page/${projectId}`);
         break;
@@ -780,7 +814,7 @@ const ProjectOverviewPage: React.FC = () => {
 
         {/* Footer */}
         <p className="mt-8 text-center text-xs text-slate-600">
-          Code Chronicle ·{" "}
+          RepoLens AI ·{" "}
           <span
             onClick={() => handleAction("docs")}
             className="text-blue-500/70 hover:text-blue-400 cursor-pointer transition-colors duration-200"
