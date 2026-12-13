@@ -174,15 +174,18 @@ const RotatingWord: React.FC = () => {
     // Every phrase stays mounted so the slot can cross-fade, which means all four
     // are in the accessibility tree at once. Hide the whole thing from assistive
     // tech — the h1's aria-label already carries the real, readable sentence.
-    <span aria-hidden className="relative inline-grid align-bottom">
+    // bg-clip-text only paints inside the element's box, and the h1's tight
+    // line-height leaves descenders (g, p, y) outside it. The bottom padding
+    // makes room for them; the matching negative margin keeps the layout put.
+    <span aria-hidden className="relative -mb-[0.15em] inline-grid align-bottom">
       {/* Invisible sizer: reserves the width of the longest option */}
-      <span className="col-start-1 row-start-1 invisible whitespace-nowrap">
+      <span className="col-start-1 row-start-1 invisible whitespace-nowrap pb-[0.15em]">
         {ROTATING.reduce((a, b) => (b.length > a.length ? b : a))}
       </span>
       {ROTATING.map((word, idx) => (
         <motion.span
           key={word}
-          className="col-start-1 row-start-1 whitespace-nowrap bg-gradient-to-r from-blue-400 via-cyan-300 to-indigo-400 bg-clip-text text-left text-transparent"
+          className="col-start-1 row-start-1 whitespace-nowrap pb-[0.15em] bg-gradient-to-r from-blue-400 via-cyan-300 to-indigo-400 bg-clip-text text-left text-transparent"
           initial={false}
           animate={
             idx === i
