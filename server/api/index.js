@@ -45,7 +45,7 @@ app.use(express.json({ limit: "100kb" }));
 // CLIENT_ORIGINS is a comma-separated list; the defaults cover local dev + the
 // current Vercel frontend.
 const DEFAULT_ORIGINS = [
-    "https://repo-lens-ai-ten.vercel.app",
+    "https://repo-lens-analyser.vercel.app",
     "http://localhost:5173",
     "http://localhost:4173",
 ];
