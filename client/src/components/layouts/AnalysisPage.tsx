@@ -18,7 +18,8 @@ import ArchitectureTab from "../analysis/ArchitectureTab";
 import DependenciesTab from "../analysis/DependenciesTab";
 import RoadmapTab from "../analysis/RoadmapTab";
 import { EmptyNote, formatDate } from "../analysis/common";
-import { buildReportMarkdown, downloadText } from "../analysis/exportReport";
+import { buildReportMarkdown } from "../analysis/exportReport";
+import { markdownToPdf } from "../analysis/markdownPdf";
 
 const TABS = [
   { id: "overview", label: "Overview", icon: ScanSearch },
@@ -92,10 +93,15 @@ const AnalysisPage: React.FC = () => {
     }
   };
 
-  const exportReport = () => {
+  const exportReport = async () => {
     if (!data || !report) return;
     const slug = data.project.name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "report";
-    downloadText(`${slug}-repolens-report.md`, buildReportMarkdown(data.project, report, findings));
+    const md = buildReportMarkdown(data.project, report, findings).replace(/^# .*\n+/, "");
+    await markdownToPdf(md, {
+      title: `${data.project.name} - Analysis Report`,
+      subtitle: `${data.project.repoUrl}  |  branch ${data.project.branch}  |  ${new Date(report.updatedAt).toLocaleDateString()}`,
+      filename: `${slug}-repolens-report.pdf`,
+    });
   };
 
   if (loading) return <Spinner />;
@@ -131,7 +137,7 @@ const AnalysisPage: React.FC = () => {
               </button>
               {report && (
                 <button onClick={exportReport} className="inline-flex items-center gap-2 rounded-xl border border-white/[0.1] bg-white/[0.04] px-4 py-2.5 text-sm font-semibold text-slate-200 transition hover:bg-white/[0.09]">
-                  <Download className="h-4 w-4" />Export
+                  <Download className="h-4 w-4" />Export PDF
                 </button>
               )}
               <button onClick={() => navigate(`/system-overview/${projectId}`)} className="rounded-xl border border-white/[0.1] bg-white/[0.04] px-4 py-2.5 text-sm font-semibold text-slate-200 transition hover:bg-white/[0.09]">

@@ -669,17 +669,15 @@ const DocumentationPage: React.FC = () => {
     setTimeout(() => setCopiedSection(false), 2000);
   }, [section]);
 
-  // Download all docs as markdown
-  const handleDownload = useCallback(() => {
+  // Download all docs as PDF
+  const handleDownload = useCallback(async () => {
     const full = docSections.map(sectionToMarkdown).join("\n\n---\n\n");
-    const blob = new Blob([full], { type: "text/markdown" });
-    const url  = URL.createObjectURL(blob);
-    const a    = document.createElement("a");
-    a.href     = url;
     const slug = (doc?.project.name || "project").toLowerCase().replace(/[^a-z0-9]+/g, "-");
-    a.download = `${slug}-docs.md`;
-    a.click();
-    URL.revokeObjectURL(url);
+    const { markdownToPdf } = await import("../analysis/markdownPdf");
+    await markdownToPdf(full, {
+      title: `${doc?.project.name || "Project"} - Documentation`,
+      filename: `${slug}-docs.pdf`,
+    });
   }, [docSections, doc]);
 
   // Scroll to top when section changes
@@ -785,7 +783,7 @@ const DocumentationPage: React.FC = () => {
                   className="flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 px-3 sm:px-4 py-2 text-xs font-semibold text-white shadow-lg shadow-blue-900/40 transition hover:from-blue-500 hover:to-indigo-500 active:scale-95"
                 >
                   <IcoDownload />
-                  <span className="hidden sm:inline">Download</span>
+                  <span className="hidden sm:inline">Download PDF</span>
                 </button>
               </div>
             </div>
