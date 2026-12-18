@@ -278,10 +278,10 @@ const ProjectSetupPage: React.FC = () => {
 
       <AppNavbar section="New Project" />
 
-      <main className="relative mx-auto max-w-2xl px-4 pb-20 pt-10 sm:px-6">
+      <main className="relative mx-auto max-w-screen-xl px-4 pb-6 pt-5 sm:px-6 lg:px-8">
 
         {/* Step Indicator */}
-        <div className="flex items-center justify-center gap-3 mb-10">
+        <div className="mb-4 flex items-center justify-center gap-3">
           <Step number={1} label="Connect Repo"   active={currentStep === 1} done={currentStep > 1} />
           <StepDivider />
           <Step number={2} label="Configure"      active={currentStep === 2} done={currentStep > 2} />
@@ -290,14 +290,14 @@ const ProjectSetupPage: React.FC = () => {
         </div>
 
         {/* Page Header — mirrors DashboardHeader typography exactly */}
-        <div className="mb-10 text-center">
+        <div className="mb-5 text-center">
           <p className="mb-1 text-xs font-semibold uppercase tracking-widest text-blue-500">
             Project Setup
           </p>
-          <h1 className="text-3xl font-bold tracking-tight text-white sm:text-4xl">
+          <h1 className="text-2xl font-bold tracking-tight text-white sm:text-3xl">
             Create New Project
           </h1>
-          <p className="mt-2 text-slate-400">
+          <p className="mt-1 text-sm text-slate-400">
             Connect a repository to begin architecture discovery
           </p>
         </div>
@@ -317,7 +317,7 @@ const ProjectSetupPage: React.FC = () => {
           <div className="pointer-events-none absolute -right-10 -top-10 h-40 w-40 rounded-full bg-blue-500/10 blur-2xl" />
 
           {/* Panel column-header row — matches project table header */}
-          <div className="border-b border-white/[0.06] bg-white/[0.02] px-8 py-4 flex items-center justify-between">
+          <div className="border-b border-white/[0.06] bg-white/[0.02] px-6 py-3 flex items-center justify-between">
             <span className="text-xs font-semibold uppercase tracking-widest text-slate-400">
               Repository Connection
             </span>
@@ -327,10 +327,12 @@ const ProjectSetupPage: React.FC = () => {
             </span>
           </div>
 
-          <div className="relative p-8 space-y-8">
+          <div className="relative grid gap-8 p-6 lg:grid-cols-2 lg:gap-0 lg:p-0">
+
+            <div className="space-y-6 lg:p-6 lg:pr-8">
 
             {/* ── Section 1: Project Details ── */}
-            <section className="space-y-6">
+            <section className="space-y-5">
               <SectionHeader
                 icon={
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="w-5 h-5">
@@ -406,8 +408,11 @@ const ProjectSetupPage: React.FC = () => {
               />
             </section>
 
+            </div>
+
+            <div className="space-y-6 lg:border-l lg:border-white/[0.06] lg:p-6 lg:pl-8">
             {/* Divider — mirrors Dashboard section divider exactly */}
-            <div className="flex items-center gap-4">
+            <div className="flex items-center gap-4 lg:hidden">
               <div className="h-px flex-1 bg-gradient-to-r from-transparent via-slate-700/60 to-transparent" />
               <span className="rounded-full border border-slate-700/50 bg-slate-800/60 px-3 py-1 text-[10px] uppercase tracking-widest text-slate-500">
                 Optional
@@ -513,10 +518,11 @@ const ProjectSetupPage: React.FC = () => {
                 </p>
               )}
             </div>
+            </div>
           </div>
 
           {/* Panel footer row */}
-          <div className="border-t border-white/[0.06] bg-white/[0.02] px-8 py-4 flex items-center justify-between">
+          <div className="border-t border-white/[0.06] bg-white/[0.02] px-6 py-3 flex items-center justify-between">
             <span className="text-xs text-slate-600">RepoLens AI</span>
             <div className="flex items-center gap-1.5">
               <span className="inline-block h-1.5 w-1.5 rounded-full bg-emerald-400" />
@@ -526,7 +532,7 @@ const ProjectSetupPage: React.FC = () => {
         </div>
 
         {/* Footer hint */}
-        <p className="mt-6 text-center text-xs text-slate-600">
+        <p className="mt-3 text-center text-xs text-slate-600">
           Need help?{" "}
           <span className="text-blue-500/70 hover:text-blue-400 cursor-pointer transition-colors duration-200">
             View documentation →
