@@ -126,7 +126,7 @@ const StepNode: React.FC<StepNodeProps> = ({ step, status, isLast }) => {
       <div className="flex flex-col items-center">
         {/* Circle */}
         <div className={[
-          "relative flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full transition-all duration-500",
+          "relative flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full transition-all duration-500",
           isDone
             ? "bg-blue-500/20 ring-1 ring-blue-500/40 text-blue-400"
             : isActive
@@ -147,14 +147,14 @@ const StepNode: React.FC<StepNodeProps> = ({ step, status, isLast }) => {
         {/* Connector line */}
         {!isLast && (
           <div className={[
-            "mt-1 w-px flex-1 min-h-[20px] transition-all duration-700",
+            "mt-1 w-px flex-1 min-h-[12px] transition-all duration-700",
             isDone ? "bg-blue-500/30" : "bg-white/[0.06]",
           ].join(" ")} />
         )}
       </div>
 
       {/* Text */}
-      <div className={`pb-5 pt-0.5 transition-all duration-500 ${isLast ? "pb-0" : ""}`}>
+      <div className={`pb-3 pt-0 transition-all duration-500 ${isLast ? "pb-0" : ""}`}>
         <div className="flex items-center gap-2.5 mb-0.5">
           <span className={[
             "text-sm font-semibold transition-colors duration-300",
@@ -404,7 +404,7 @@ const ScanProgressPage: React.FC = () => {
 
       <AppNavbar section="Scanning" projectName={project?.name} />
 
-      <main className="relative mx-auto max-w-3xl px-4 pb-24 pt-10 sm:px-6">
+      <main className="relative mx-auto max-w-screen-2xl px-4 pb-6 pt-5 sm:px-6 lg:px-8">
 
         {loadError && (
           <div className="mb-6 rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-sm text-rose-300">
@@ -413,15 +413,17 @@ const ScanProgressPage: React.FC = () => {
         )}
 
         {/* ── Page Header ── */}
-        <div className="mb-10 text-center">
+        <div className="mb-4 flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
+          <div>
           <p className="mb-1 text-xs font-semibold uppercase tracking-widest text-blue-500">
             {done ? "Scan Complete" : failed ? "Scan Failed" : "Analysis In Progress"}
           </p>
-          <h1 className="text-3xl font-bold tracking-tight text-white sm:text-4xl">
+          <h1 className="text-2xl font-bold tracking-tight text-white sm:text-3xl">
             {done ? "Analysis Complete" : failed ? "Scan Could Not Complete" : "Analyzing Your Repository"}
           </h1>
+          </div>
           {project && (
-            <div className="mt-3 flex items-center justify-center gap-3 flex-wrap">
+            <div className="flex flex-wrap items-center gap-3">
               <span className="flex items-center gap-1.5 rounded-full border border-white/[0.08] bg-white/[0.04] px-3 py-1 text-xs text-slate-400">
                 <IconGitHub />
                 {project.repoUrl.replace(/^https?:\/\//, "")}
@@ -464,10 +466,10 @@ const ScanProgressPage: React.FC = () => {
         )}
 
         {/* ── Main Grid ── */}
-        <div className="grid gap-4 sm:grid-cols-[1fr_auto] items-start">
+        <div className="grid items-stretch gap-4 lg:grid-cols-[minmax(0,1fr)_280px]">
 
           {/* Left column: Steps + Log */}
-          <div className="flex flex-col gap-4 min-w-0">
+          <div className="flex min-w-0 flex-col gap-4">
 
             {/* ── Steps Card ── */}
             <div className="relative overflow-hidden rounded-2xl border border-blue-400/20 bg-gradient-to-br from-[#16213e] to-[#0f1a32] shadow-2xl shadow-black/40">
@@ -475,7 +477,7 @@ const ScanProgressPage: React.FC = () => {
               <div className="pointer-events-none absolute -right-10 -top-10 h-40 w-40 rounded-full bg-blue-500/10 blur-2xl" />
 
               {/* Card header */}
-              <div className="border-b border-white/[0.06] bg-white/[0.02] px-6 py-4 flex items-center justify-between">
+              <div className="border-b border-white/[0.06] bg-white/[0.02] px-6 py-3 flex items-center justify-between">
                 <span className="text-xs font-semibold uppercase tracking-widest text-slate-400">
                   Scan Pipeline
                 </span>
@@ -496,14 +498,18 @@ const ScanProgressPage: React.FC = () => {
                 }
               </div>
 
-              <div className="relative p-6">
-                {SCAN_STEPS.map((step, i) => (
-                  <StepNode
-                    key={step.id}
-                    step={step}
-                    status={stepStatuses[i]}
-                    isLast={i === SCAN_STEPS.length - 1}
-                  />
+              <div className="relative grid gap-x-8 p-5 md:grid-cols-2">
+                {[SCAN_STEPS.slice(0, 5), SCAN_STEPS.slice(5)].map((group, g) => (
+                  <div key={g}>
+                    {group.map((step, j) => (
+                      <StepNode
+                        key={step.id}
+                        step={step}
+                        status={stepStatuses[step.id]}
+                        isLast={j === group.length - 1}
+                      />
+                    ))}
+                  </div>
                 ))}
               </div>
             </div>
@@ -529,7 +535,7 @@ const ScanProgressPage: React.FC = () => {
 
               <div
                 ref={logRef}
-                className="relative h-48 overflow-y-auto px-5 py-3 space-y-1.5 scrollbar-none"
+                className="relative h-40 overflow-y-auto px-5 py-3 space-y-1.5 scrollbar-none"
                 style={{ scrollbarWidth: "none" }}
               >
                 {logs.map((line, idx) => (
@@ -558,7 +564,7 @@ const ScanProgressPage: React.FC = () => {
           </div>
 
           {/* Right column: Radial + bar + completion */}
-          <div className="flex flex-col gap-4 sm:w-52">
+          <div className="flex flex-col gap-4">
 
             {/* ── Radial Progress Card ── */}
             <div className="relative overflow-hidden rounded-2xl border border-blue-400/20 bg-gradient-to-br from-[#16213e] to-[#0f1a32] shadow-2xl shadow-black/40">
@@ -571,7 +577,7 @@ const ScanProgressPage: React.FC = () => {
                 </span>
               </div>
 
-              <div className="relative flex flex-col items-center gap-4 px-6 py-6">
+              <div className="relative flex flex-col items-center gap-4 px-6 py-5">
                 <RadialProgress pct={pct} done={done} />
 
                 {/* Linear bar */}
@@ -643,12 +649,12 @@ const ScanProgressPage: React.FC = () => {
 
         {/* ── Completion Banner ── */}
         {done && (
-          <div className="mt-6 relative overflow-hidden rounded-2xl border border-emerald-500/30 bg-gradient-to-br from-[#0d2218] to-[#0a1a14] shadow-2xl shadow-black/40">
+          <div className="mt-4 relative overflow-hidden rounded-2xl border border-emerald-500/30 bg-gradient-to-br from-[#0d2218] to-[#0a1a14] shadow-2xl shadow-black/40">
             <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-emerald-400/60 to-transparent" />
             <div className="pointer-events-none absolute -left-8 -top-8 h-40 w-40 rounded-full bg-emerald-500/10 blur-2xl" />
             <div className="pointer-events-none absolute -right-8 -bottom-8 h-40 w-40 rounded-full bg-cyan-500/10 blur-2xl" />
 
-            <div className="relative flex flex-col items-center gap-5 px-8 py-8 text-center">
+            <div className="relative flex flex-col items-center gap-4 px-6 py-5 text-center lg:flex-row lg:justify-between lg:gap-6 lg:text-left">
               {/* Icon */}
               <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-500/20 to-cyan-500/20 ring-1 ring-emerald-500/30 text-emerald-400">
                 <IconSparkle />
@@ -664,7 +670,7 @@ const ScanProgressPage: React.FC = () => {
 
               {/* Stats row */}
               {project?.quality && (
-                <div className="flex items-center gap-6 py-4 px-6 rounded-xl border border-white/[0.06] bg-white/[0.03] w-full justify-center flex-wrap">
+                <div className="flex items-center gap-6 py-4 px-6 rounded-xl border border-white/[0.06] bg-white/[0.03] justify-center flex-wrap">
                   {[
                     { val: String(project.quality.scores.overall), label: "Quality score" },
                     { val: String(project.quality.counts.total), label: "Findings" },
@@ -682,7 +688,7 @@ const ScanProgressPage: React.FC = () => {
               {/* CTA */}
               <button
                 onClick={() => navigate(`/analysis/${projectId}`)}
-                className="group inline-flex items-center justify-center gap-2.5 w-full max-w-xs rounded-xl px-5 py-3.5 text-sm font-semibold text-white bg-gradient-to-r from-emerald-600 to-cyan-600 shadow-lg shadow-emerald-900/40 hover:from-emerald-500 hover:to-cyan-500 hover:shadow-emerald-800/50 active:scale-[0.98] transition-all duration-200 cursor-pointer"
+                className="group inline-flex items-center justify-center gap-2.5 w-full max-w-xs shrink-0 rounded-xl px-5 py-3.5 text-sm font-semibold text-white bg-gradient-to-r from-emerald-600 to-cyan-600 shadow-lg shadow-emerald-900/40 hover:from-emerald-500 hover:to-cyan-500 hover:shadow-emerald-800/50 active:scale-[0.98] transition-all duration-200 cursor-pointer"
               >
                 <span>View Analysis Report</span>
                 <IconArrow />
@@ -692,7 +698,7 @@ const ScanProgressPage: React.FC = () => {
         )}
 
         {/* Footer hint */}
-        <p className="mt-6 text-center text-xs text-slate-600">
+        <p className="mt-3 text-center text-xs text-slate-600">
           RepoLens AI
           {!done && (
             <> · <span className="text-blue-500/70">Deep analysis can take a few minutes — it keeps running if you leave</span></>

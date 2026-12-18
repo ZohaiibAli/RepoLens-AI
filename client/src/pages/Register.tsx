@@ -83,7 +83,7 @@ const RegisterPage: React.FC = () => {
         variants={authStagger}
         initial="hidden"
         animate="show"
-        className="space-y-4"
+        className="space-y-3"
       >
         <AuthError message={error} />
 

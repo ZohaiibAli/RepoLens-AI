@@ -90,12 +90,12 @@ const LivingGraphPanel: React.FC = () => {
         animate={{ opacity: 1, y: 0, rotateX: 0 }}
         transition={{ duration: 0.9, delay: 0.15, ease: EASE }}
         style={{ transformPerspective: 1200 }}
-        className="relative overflow-hidden rounded-3xl border border-blue-400/20 bg-gradient-to-br from-[#16213e]/90 to-[#0b1424]/90 p-6 shadow-2xl shadow-black/60 backdrop-blur-xl"
+        className="relative overflow-hidden rounded-3xl border border-blue-400/20 bg-gradient-to-br from-[#16213e]/90 to-[#0b1424]/90 p-6 shadow-2xl shadow-black/60 backdrop-blur-xl lg:p-[clamp(0.75rem,2.2vh,1.5rem)]"
       >
         <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-blue-400/60 to-transparent" />
 
         {/* Board header */}
-        <div className="mb-5 flex items-center justify-between">
+        <div className="mb-5 flex items-center justify-between lg:mb-[clamp(0.5rem,1.6vh,1.25rem)]">
           <span className="text-[11px] font-semibold uppercase tracking-[0.2em] text-slate-400">
             Live Architecture
           </span>
@@ -108,7 +108,7 @@ const LivingGraphPanel: React.FC = () => {
           </span>
         </div>
 
-        <svg viewBox="0 0 360 210" className="h-60 w-full overflow-visible">
+        <svg viewBox="0 0 360 210" className="h-60 w-full overflow-visible lg:h-[clamp(8rem,23vh,15rem)]">
           <defs>
             {PANEL_EDGES.map(e => {
               const a = nodeById[e.from];
@@ -213,7 +213,7 @@ const LivingGraphPanel: React.FC = () => {
         </svg>
 
         {/* Derived metrics */}
-        <div className="mt-3 grid grid-cols-3 gap-3 border-t border-white/[0.07] pt-4">
+        <div className="mt-3 grid grid-cols-3 gap-3 border-t border-white/[0.07] pt-4 lg:pt-[clamp(0.5rem,1.4vh,1rem)]">
           {[
             { label: "Components", value: "5" },
             { label: "Dependencies", value: "5" },
@@ -498,7 +498,7 @@ const AuthShell: React.FC<AuthShellProps> = ({ eyebrow, title, subtitle, childre
     <div
       onMouseMove={handleMove}
       onMouseLeave={resetTilt}
-      className="relative min-h-screen overflow-hidden bg-[#060d1a] text-white"
+      className="relative min-h-screen overflow-hidden bg-[#060d1a] text-white lg:h-[100dvh]"
     >
       {/* ── Ambient background ── */}
       <div className="pointer-events-none fixed inset-0 overflow-hidden">
@@ -535,20 +535,23 @@ const AuthShell: React.FC<AuthShellProps> = ({ eyebrow, title, subtitle, childre
           inputs must be on screen the moment it loads without any scrolling. The
           form column is also first in DOM order, so keyboard and screen-reader
           users reach it before the marketing panel. */}
-      <div className="relative mx-auto flex min-h-screen max-w-screen-xl flex-col px-4 pb-8 pt-5 sm:px-8 sm:pt-6">
+      <div className="relative mx-auto flex min-h-screen max-w-[1600px] flex-col px-4 pb-4 pt-4 sm:px-6 lg:h-full lg:min-h-0 lg:px-10 lg:pb-3 lg:pt-4">
         {/* Brand */}
         <motion.div
           initial={{ opacity: 0, y: -14 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.55, ease: EASE }}
-          className="mb-5 sm:mb-6"
+          className="mb-3 flex items-center justify-between lg:mb-0"
         >
           <Link to="/" className="inline-flex transition hover:opacity-80">
             <Wordmark size={34} />
           </Link>
+          <span className="hidden text-[11px] text-slate-700 lg:block">
+            © {new Date().getFullYear()} RepoLens AI
+          </span>
         </motion.div>
 
-        <div className="grid items-start gap-10 lg:grid-cols-[minmax(0,430px)_1fr] lg:gap-14">
+        <div className="grid items-start gap-8 lg:min-h-0 lg:flex-1 lg:grid-cols-[minmax(0,460px)_minmax(0,1fr)] lg:items-center lg:gap-16 xl:gap-24">
           {/* ── Form column — first in the DOM and first on screen ── */}
           <motion.div
             ref={cardRef}
@@ -580,7 +583,7 @@ const AuthShell: React.FC<AuthShellProps> = ({ eyebrow, title, subtitle, childre
               </div>
             )}
 
-            <div className="relative overflow-hidden rounded-[28px] border border-white/[0.08] bg-gradient-to-br from-[#141f3a]/95 to-[#0b1424]/95 p-6 shadow-2xl shadow-black/60 backdrop-blur-2xl sm:p-8">
+            <div className="relative overflow-hidden rounded-[28px] border border-white/[0.08] bg-gradient-to-br from-[#141f3a]/95 to-[#0b1424]/95 p-6 shadow-2xl shadow-black/60 backdrop-blur-2xl sm:p-7">
               <div className="pointer-events-none absolute -right-12 -top-12 h-44 w-44 rounded-full bg-blue-500/15 blur-3xl" />
 
               <motion.div variants={authStagger} initial="hidden" animate="show" className="relative">
@@ -597,9 +600,9 @@ const AuthShell: React.FC<AuthShellProps> = ({ eyebrow, title, subtitle, childre
                   {subtitle}
                 </motion.p>
 
-                <div className="mt-6">{children}</div>
+                <div className="mt-4">{children}</div>
 
-                <motion.div variants={authRise} className="mt-5 border-t border-white/[0.06] pt-4 text-center text-xs text-slate-500">
+                <motion.div variants={authRise} className="mt-4 border-t border-white/[0.06] pt-3 text-center text-xs text-slate-500">
                   {footer}
                 </motion.div>
               </motion.div>
@@ -628,7 +631,7 @@ const AuthShell: React.FC<AuthShellProps> = ({ eyebrow, title, subtitle, childre
           >
             <motion.span
               variants={authRise}
-              className="mb-6 inline-flex w-fit items-center gap-2 rounded-full border border-blue-400/20 bg-blue-500/10 px-3.5 py-1.5 text-xs font-semibold text-blue-300"
+              className="mb-4 lg:mb-[1.6vh] inline-flex w-fit items-center gap-2 rounded-full border border-blue-400/20 bg-blue-500/10 px-3.5 py-1.5 text-xs font-semibold text-blue-300"
             >
               <ShieldCheck className="h-3.5 w-3.5" />
               Read-only GitHub access · code never stored
@@ -636,7 +639,7 @@ const AuthShell: React.FC<AuthShellProps> = ({ eyebrow, title, subtitle, childre
 
             <motion.h2
               variants={authRise}
-              className="max-w-lg text-4xl font-bold leading-tight tracking-tight xl:text-5xl"
+              className="max-w-2xl text-4xl font-bold leading-tight tracking-tight lg:text-[clamp(1.6rem,4.8vh,3rem)]"
             >
               Know what&apos;s wrong with your code,{" "}
               <span className="bg-gradient-to-r from-blue-400 via-cyan-300 to-indigo-400 bg-clip-text text-transparent">
@@ -645,17 +648,17 @@ const AuthShell: React.FC<AuthShellProps> = ({ eyebrow, title, subtitle, childre
               .
             </motion.h2>
 
-            <motion.p variants={authRise} className="mt-4 max-w-md text-[15px] leading-relaxed text-slate-400">
+            <motion.p variants={authRise} className="mt-3 max-w-xl text-[15px] leading-relaxed text-slate-400 lg:mt-[1.2vh] lg:text-[clamp(0.8rem,1.9vh,0.95rem)]">
               Paste a GitHub URL. AI reviews your whole repository for bugs, security
               holes and architecture flaws, shows the better approach with real code,
               and hands you a prioritized roadmap.
             </motion.p>
 
-            <motion.div variants={authRise} className="mt-10 max-w-md">
+            <motion.div variants={authRise} className="mt-6 max-w-xl lg:mt-[2.2vh]">
               <LivingGraphPanel />
             </motion.div>
 
-            <motion.div variants={authRise} className="mt-8 flex items-center gap-4">
+            <motion.div variants={authRise} className="mt-5 flex items-center gap-4 lg:mt-[1.8vh]">
               <AvatarStack names={COMMUNITY} size={34} max={5} />
               <p className="text-xs leading-relaxed text-slate-500">
                 Engineers mapping their architecture
@@ -670,7 +673,7 @@ const AuthShell: React.FC<AuthShellProps> = ({ eyebrow, title, subtitle, childre
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ delay: 1.1 }}
-          className="mt-10 text-center text-[11px] text-slate-700"
+          className="mt-6 text-center text-[11px] text-slate-700 lg:hidden"
         >
           © {new Date().getFullYear()} RepoLens AI
         </motion.p>
